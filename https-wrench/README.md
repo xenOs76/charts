@@ -31,13 +31,13 @@ To inspect metadata or default configuration directly from the OCI registry with
 
 ```bash
 # View chart metadata
-helm show chart oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0
+helm show chart oci://ghcr.io/xenos76/charts/https-wrench --version 0.3.0
 
 # View default values.yaml
-helm show values oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0
+helm show values oci://ghcr.io/xenos76/charts/https-wrench --version 0.3.0
 
 # View README from registry
-helm show readme oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0
+helm show readme oci://ghcr.io/xenos76/charts/https-wrench --version 0.3.0
 ```
 
 ### 3. Install Chart from OCI Registry
@@ -46,7 +46,7 @@ helm show readme oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0
 
 ```bash
 helm install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
-  --version 0.2.0 \
+  --version 0.3.0 \
   --namespace monitoring \
   --create-namespace
 ```
@@ -55,7 +55,7 @@ helm install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
 
 ```bash
 helm install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
-  --version 0.2.0 \
+  --version 0.3.0 \
   --namespace monitoring \
   --create-namespace \
   -f my-probes-values.yaml
@@ -65,7 +65,7 @@ helm install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
 
 ```bash
 helm install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
-  --version 0.2.0 \
+  --version 0.3.0 \
   --namespace monitoring \
   --create-namespace \
   -f base-values.yaml \
@@ -95,7 +95,7 @@ helm get manifest https-wrench --namespace monitoring
 
 ```bash
 helm upgrade https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
-  --version 0.2.0 \
+  --version 0.3.0 \
   --namespace monitoring \
   -f my-probes-values.yaml
 ```
@@ -104,7 +104,7 @@ helm upgrade https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
 
 ```bash
 helm upgrade --install https-wrench oci://ghcr.io/xenos76/charts/https-wrench \
-  --version 0.2.0 \
+  --version 0.3.0 \
   --namespace monitoring \
   --create-namespace \
   -f my-probes-values.yaml
@@ -117,7 +117,7 @@ The running `https-wrench` pod will automatically reload modified probes without
 To download and extract the raw chart source files locally for inspection or local testing:
 
 ```bash
-helm pull oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0 --untar
+helm pull oci://ghcr.io/xenos76/charts/https-wrench --version 0.3.0 --untar
 ```
 
 ## Configuration Parameters
@@ -126,7 +126,7 @@ helm pull oci://ghcr.io/xenos76/charts/https-wrench --version 0.2.0 --untar
 | :--- | :--- | :--- |
 | `replicaCount` | Number of pod replicas | `1` |
 | `image.repository` | Container image repository | `ghcr.io/xenos76/https-wrench` |
-| `image.tag` | Image tag (defaults to `Chart.appVersion`) | `0.17.0` |
+| `image.tag` | Image tag (defaults to `Chart.appVersion`) | `0.18.0` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `service.port` | Port exposed by the Service | `9090` |
 | `serviceMonitor.enabled` | Deploy Prometheus ServiceMonitor | `true` |

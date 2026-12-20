@@ -1,0 +1,14 @@
+networkPolicy:
+  enabled: true
+
+serviceMonitor:
+  enabled: true
+
+prometheusRule:
+  enabled: true
+
+gateway:
+  enabled: true
+
+virtualService:
+  enabled: true

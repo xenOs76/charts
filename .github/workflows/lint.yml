@@ -32,7 +32,7 @@ jobs:
         with:
           version: ${{ env.HELM_VERSION }}
 
-      - name: Lint and Validate All Charts
+      - name: Lint and Render All Charts
         run: |
           shopt -s nullglob
           charts=(*/Chart.yaml)
@@ -41,6 +41,7 @@ jobs:
             exit 0
           fi
 
+          mkdir -p .rendered
           failed=0
           for chart_file in "${charts[@]}"; do
             chart_dir=$(dirname "${chart_file}")
@@ -53,17 +54,41 @@ jobs:
               continue
             fi
 
-            echo "==> Validating template dry-run: ${chart_dir}"
-            if ! helm template test "${chart_dir}" > /dev/null; then
+            echo "==> Rendering default templates: ${chart_dir}"
+            if ! helm template test "${chart_dir}" > ".rendered/${chart_dir}-default.yaml"; then
               echo "Error: helm template test failed for ${chart_dir}" >&2
               failed=1
               continue
             fi
 
-            echo "==> ${chart_dir} passed validation."
+            for val_file in "${chart_dir}"/ci/*.yaml; do
+              val_name=$(basename "${val_file}")
+              echo "==> Linting and rendering ${chart_dir} with ${val_name}"
+              if ! helm lint "${chart_dir}" -f "${val_file}" || \
+                 ! helm template test "${chart_dir}" -f "${val_file}" > ".rendered/${chart_dir}-${val_name}"; then
+                echo "Error: validation failed for ${chart_dir} with ${val_name}" >&2
+                failed=1
+              fi
+            done
+
+            echo "==> ${chart_dir} passed Helm validation."
           done
 
           if [ $failed -ne 0 ]; then
             echo "One or more charts failed linting or validation." >&2
             exit 1
           fi
+
+      - name: Run KubeLinter
+        uses: stackrox/kube-linter-action@87802a2f4e01abebb3ee3c67a3002fea71f6eae5 # v1.0.7
+        with:
+          directory: .rendered
+
+      - name: Run Trivy Config Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: config
+          scan-ref: .rendered
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL

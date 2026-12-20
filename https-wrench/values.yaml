@@ -27,6 +27,8 @@ fullnameOverride: ""
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: false
   # Annotations to add to the service account
   annotations: {}
   # The name of the service account to use.
@@ -35,11 +37,17 @@ serviceAccount:
 
 podAnnotations: {}
 
+# Set to false to enable user namespace isolation (requires Kubernetes >= 1.33 or UserNamespacesSupport feature gate).
+# Set to null to omit from the Pod spec.
+hostUsers: false
+
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65534
   runAsGroup: 65534
   fsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
 
 securityContext:
   allowPrivilegeEscalation: false

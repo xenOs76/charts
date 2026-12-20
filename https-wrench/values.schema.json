@@ -71,6 +71,9 @@
         "create": {
           "type": "boolean"
         },
+        "automount": {
+          "type": "boolean"
+        },
         "annotations": {
           "type": "object"
         },
@@ -81,6 +84,12 @@
     },
     "podAnnotations": {
       "type": "object"
+    },
+    "hostUsers": {
+      "type": [
+        "boolean",
+        "null"
+      ]
     },
     "podSecurityContext": {
       "type": "object"
