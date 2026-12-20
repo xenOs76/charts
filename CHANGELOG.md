@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pod Security Hardening**:
   - Set `automountServiceAccountToken: false` by default (`serviceAccount.automount: false`).
   - Set `podSecurityContext.seccompProfile.type: RuntimeDefault` by default.
-  - Set `hostUsers: false` by default (`hostUsers` configurable; set to `null` to omit on older clusters).
+  - Added configurable `hostUsers` (defaults to `null`; set to `false` on clusters with user-namespace and idmapped-mount support).
 
 ### [0.2.0] - 2026-09-26
 
