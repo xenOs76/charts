@@ -18,6 +18,7 @@ permissions:
 
 env:
   HELM_VERSION: "v3.16.1"
+  KUBESEC_VERSION: "v2.15.0"
 
 jobs:
   lint:
@@ -92,3 +93,28 @@ jobs:
           format: table
           exit-code: "1"
           severity: HIGH,CRITICAL
+
+      - name: Run Kubesec Scan
+        run: |
+          curl -fsSL "https://github.com/controlplaneio/kubesec/releases/download/${KUBESEC_VERSION}/kubesec_linux_amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubesec
+
+          # Filter to workload kinds supported by kubesec to avoid false-positive
+          # non-zero exits on CRDs (Gateway, PrometheusRule, ServiceMonitor, VirtualService).
+          python3 - <<'EOF' > .rendered-workloads.yaml
+          import glob
+          SUPPORTED = {"kind: Pod", "kind: Deployment", "kind: StatefulSet", "kind: DaemonSet"}
+          for path in sorted(glob.glob(".rendered/*.yaml")):
+              with open(path) as f:
+                  for doc in f.read().split("\n---"):
+                      if any(line.strip() in SUPPORTED for line in doc.splitlines()):
+                          print("---\n" + doc.strip())
+          EOF
+
+          if [ ! -s .rendered-workloads.yaml ]; then
+            echo "No kubesec-supported workload manifests found; skipping."
+            exit 0
+          fi
+
+          kubesec scan .rendered-workloads.yaml | tee kubesec-report.json
+          jq -e 'all(.[]; .valid == true and .score > 0)' kubesec-report.json > /dev/null
