@@ -30,15 +30,15 @@ check-clean: ## Verify git working directory is clean
 	fi
 
 .PHONY: tag
-tag: check-clean ## Create an annotated git tag for CHART (e.g. https-wrench-v0.1.0)
+tag: check-clean ## Create a signed git tag for CHART (e.g. https-wrench-v0.1.0)
 	@if [ -z "$(VERSION)" ]; then \
 		echo "Error: Could not find version in $(CHART)/Chart.yaml" >&2; exit 1; \
 	fi
 	@if git rev-parse "$(TAG)" >/dev/null 2>&1; then \
 		echo "Error: Git tag '$(TAG)' already exists locally." >&2; exit 1; \
 	fi
-	@echo "==> Creating annotated git tag: $(TAG)"
-	git tag -a "$(TAG)" -m "Release $(CHART) $(VERSION)"
+	@echo "==> Creating signed git tag: $(TAG)"
+	git tag -s "$(TAG)" -m "Release $(CHART) $(VERSION)"
 	@echo "Tag $(TAG) created successfully."
 	@echo "To push this tag run: make push-tag CHART=$(CHART)"
 
